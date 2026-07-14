@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algoritma KNN - Prediksi Risiko Jantung</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <!-- Tailwind Config -->
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error": "#ba1a1a",
+                      "surface-bright": "#fff8f7",
+                      "on-secondary-fixed-variant": "#005236",
+                      "on-surface": "#281718",
+                      "surface": "#fff8f7",
+                      "on-background": "#281718",
+                      "on-tertiary-fixed-variant": "#005142",
+                      "primary-fixed-dim": "#ffb3b6",
+                      "inverse-surface": "#3f2b2c",
+                      "error-container": "#ffdad6",
+                      "on-secondary-container": "#00714d",
+                      "surface-container-highest": "#fbdbdb",
+                      "on-primary": "#ffffff",
+                      "primary-fixed": "#ffdada",
+                      "surface-container-low": "#fff0f0",
+                      "background": "#fff8f7",
+                      "surface-dim": "#f2d3d3",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary-fixed-dim": "#74d8bd",
+                      "on-error": "#ffffff",
+                      "surface-tint": "#be0037",
+                      "inverse-on-surface": "#ffedec",
+                      "surface-container": "#ffe9e9",
+                      "outline-variant": "#e5bdbe",
+                      "on-secondary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "inverse-primary": "#ffb3b6",
+                      "on-secondary-fixed": "#002113",
+                      "surface-variant": "#fbdbdb",
+                      "secondary": "#006c49",
+                      "primary": "#b80035",
+                      "on-primary-fixed": "#40000c",
+                      "secondary-fixed-dim": "#4edea3",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-container": "#fffaf9",
+                      "on-surface-variant": "#5c3f40",
+                      "secondary-fixed": "#6ffbbe",
+                      "tertiary": "#006855",
+                      "tertiary-fixed": "#90f5d9",
+                      "primary-container": "#e11d48",
+                      "on-tertiary-fixed": "#002019",
+                      "tertiary-container": "#00836c",
+                      "surface-container-high": "#ffe1e1",
+                      "on-primary-fixed-variant": "#920028",
+                      "on-tertiary-container": "#eefff7",
+                      "secondary-container": "#6cf8bb",
+                      "outline": "#906f70"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px",
+                      "2xl": "1.5rem"
+              },
+              "spacing": {
+                      "sm": "12px",
+                      "container-max": "1024px",
+                      "xl": "32px",
+                      "base": "4px",
+                      "md": "16px",
+                      "xs": "8px",
+                      "lg": "24px",
+                      "gutter": "20px"
+              },
+              "fontFamily": {
+                      "body-lg": ["Inter"],
+                      "headline-md": ["Outfit"],
+                      "body-md": ["Inter"],
+                      "headline-lg-mobile": ["Outfit"],
+                      "label-md": ["Inter"],
+                      "display-lg": ["Outfit"],
+                      "label-sm": ["Inter"],
+                      "headline-lg": ["Outfit"]
+              },
+              "fontSize": {
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+    <style>
+        .bento-card {
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .bento-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        /* SVG Donut Animation */
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+        .circle-bg {
+            fill: none;
+            stroke: #f2d3d3;
+            stroke-width: 3;
+        }
+        .circle {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-out;
+        }
+        .percentage {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: 700;
+        }
+        
+        /* Accordion Styles */
+        details {
+            border-bottom: 1px solid #e5bdbe;
+        }
+        details[open] summary ~ * {
+            animation: sweep .5s ease-in-out;
+        }
+        @keyframes sweep {
+            0%    {opacity: 0; margin-top: -10px}
+            100%  {opacity: 1; margin-top: 0px}
+        }
+        summary {
+            cursor: pointer;
+            list-style: none;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        .summary-chevron {
+            transition: transform 0.3s ease;
+        }
+        details[open] .summary-chevron {
+            transform: rotate(180deg);
+        }
+        details[open] {
+            background-color: #fff0f0; 
+            border-radius: 8px;
+            border-bottom: none;
+            padding-bottom: 16px;
+        }
+        
+        /* Pulse Animation for High Risk */
+        @keyframes subtle-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(184, 0, 53, 0.2); }
+            70% { box-shadow: 0 0 0 15px rgba(184, 0, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(184, 0, 53, 0); }
+        }
+        .alert-pulse {
+            animation: subtle-pulse 2s infinite;
+        }
+
+        .step-container {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .step-hidden {
+            opacity: 0;
+            transform: translateX(20px);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+        .step-active {
+            opacity: 1;
+            transform: translateX(0);
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md pb-24 md:pb-0">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full sticky top-0 backdrop-blur-xl bg-surface/80 shadow-sm z-50 transition-transform hidden md:flex">
+        <div class="max-w-[1024px] mx-auto px-lg flex justify-between items-center h-16 w-full">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary font-bold text-[32px]">monitor_heart</span>
+                <span class="font-headline-md text-[24px] md:text-[28px] font-bold text-primary">CekJantung.id</span>
+            </div>
+            <nav class="flex gap-lg">
+                <a class="font-body-md text-body-md text-primary border-b-2 border-primary pb-1 transition-colors cursor-pointer" id="navHomeTop" href="/">Dashboard</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="navHistoryTop" href="/history">History</a>
+                <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/insights">Insights</a>
+            </nav>
+            <div class="flex items-center gap-md">
+                <button class="text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90 transition-transform">
+                    <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+                </button>
+                <div class="w-8 h-8 rounded-full overflow-hidden border-2 border-surface-variant">
+                    <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5BvJMntUfH7aK9HwvIc2Lih7ZY-JG-NMyJSaGTwmfiR-ShoNfhIhEEOnDROUJkqXWh2eSK8j8x-IKRlABiCICEXDXPDhwzlA9NkwrqDyGvt6bSdlWsrRpJlPFVDE0LX7NJLj0l_qsrr44g-oajYncxgdd2JV-nihfHE0pmIkeGSeIyyg4KSA4RDSE7nWyEzcFDAlG2GHKBk9bs_Hm3-bUTFn4fVQByhV8lhKIWqUG7CoFWtnB2uBCfWLtYRtLS6tp4p5lhKEcGLU"/>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-container-max mx-auto px-gutter md:px-lg py-xl md:py-16">
+        
+        <!-- Hero Section (from our previous work, adapted to new colors) -->
+        <section class="flex flex-col md:flex-row items-center gap-xl mb-16">
+            <div class="w-full md:w-1/2 flex justify-center">
+                <img alt="Heart Illustration" class="w-64 h-64 md:w-80 md:h-80 object-contain drop-shadow-xl" src="/static/images/hero_ai_heart.png"/>
+            </div>
+            <div class="w-full md:w-1/2 text-center md:text-left">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/20 text-primary font-label-sm text-[12px] mb-4">
+                    <span class="material-symbols-outlined text-[14px]">psychology</span>
+                    Powered by Algoritma K-Nearest Neighbors
+                </div>
+                <h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg leading-tight text-primary mb-4">Kenali Risiko Jantung Anda Sejak Dini</h1>
+                <p class="font-body-lg text-body-lg text-on-surface-variant mb-6">Sistem kecerdasan buatan klinis berpresisi tinggi yang menganalisis 13 indikator medis utama untuk memprediksi potensi masalah kardiovaskular secara instan.</p>
+                <div class="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-secondary">verified_user</span>
+                        <span class="text-[14px] text-on-surface-variant font-medium">100% Aman & Privat</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-secondary">speed</span>
+                        <span class="text-[14px] text-on-surface-variant font-medium">Hasil Instan (Real-time)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Informasi & Keunggulan -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+            <div class="bento-card flex flex-col items-center text-center">
+                <div class="bg-primary-container/20 p-4 rounded-full text-primary mb-4">
+                    <span class="material-symbols-outlined text-[32px]">biotech</span>
+                </div>
+                <h3 class="font-headline-md text-[20px] text-on-surface mb-2">Akurasi Tinggi</h3>
+                <p class="font-body-md text-[14px] text-on-surface-variant">Algoritma KNN ini dilatih menggunakan ribuan data medis klinis (Cleveland Heart Disease) untuk memberikan hasil yang andal.</p>
+            </div>
+            <div class="bento-card flex flex-col items-center text-center">
+                <div class="bg-secondary-container/20 p-4 rounded-full text-secondary mb-4">
+                    <span class="material-symbols-outlined text-[32px]">shield_person</span>
+                </div>
+                <h3 class="font-headline-md text-[20px] text-on-surface mb-2">Privasi Terjaga</h3>
+                <p class="font-body-md text-[14px] text-on-surface-variant">Data medis yang Anda masukkan diproses seketika dan tidak disimpan secara permanen di server publik mana pun.</p>
+            </div>
+            <div class="bento-card flex flex-col items-center text-center">
+                <div class="bg-tertiary-container/20 p-4 rounded-full text-tertiary mb-4">
+                    <span class="material-symbols-outlined text-[32px]">clinical_notes</span>
+                </div>
+                <h3 class="font-headline-md text-[20px] text-on-surface mb-2">Laporan Detail</h3>
+                <p class="font-body-md text-[14px] text-on-surface-variant">Dapatkan bukan hanya sekadar prediksi, melainkan saran klinis spesifik serta penjelasan langkah perhitungan dari algoritma KNN.</p>
+            </div>
+        </section>
+
+        <!-- Form Layout (Wizard) -->
+        <div class="mb-10 text-center">
+            <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-background mb-2">Formulir Asesmen</h2>
+            <p class="font-body-lg text-body-lg text-on-surface-variant mb-4">Lengkapi profil medis di bawah ini untuk memulai analisis.</p>
+            <a href="/guide" class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary/10 text-primary rounded-full hover:bg-primary/20 transition-colors font-label-md">
+                <span class="material-symbols-outlined text-[18px]">menu_book</span> Panduan Kamus Medis
+            </a>
+        </div>
+
+        <form id="predictionForm" class="bg-surface-container-lowest rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] p-lg md:p-xl relative overflow-hidden max-w-3xl mx-auto mb-12">
+            <!-- Progress Bar -->
+            <div class="mb-xl">
+                <div class="flex justify-between items-center mb-sm">
+                    <span class="font-label-md text-label-md text-on-surface-variant">Langkah <span id="current-step">1</span> dari 4</span>
+                    <span class="font-label-md text-label-md text-primary font-bold" id="step-title">Tanda Vital Utama</span>
+                </div>
+                <div class="h-3 bg-surface-variant rounded-full overflow-hidden">
+                    <div class="h-full bg-primary transition-all duration-300 ease-out" id="progress-fill" style="width: 25%;"></div>
+                </div>
+            </div>
+
+            <!-- Steps Wrapper -->
+            <div class="relative min-h-[280px]" id="steps-wrapper">
+                
+                <!-- Step 1 -->
+                <div id="step1" class="step-container step-active" data-step="1">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Umur</label>
+                            <input id="age" name="age" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" placeholder="Mis. 45" type="number" required min="1" max="120"/>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Tahun</span>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Jenis Kelamin</label>
+                            <select id="sex" name="sex" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih...</option>
+                                <option value="1">Laki-laki</option>
+                                <option value="0">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Tipe Nyeri Dada (Chest Pain)</label>
+                            <select id="cp" name="cp" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih...</option>
+                                <option value="0">Typical Angina</option>
+                                <option value="1">Atypical Angina</option>
+                                <option value="2">Non-anginal Pain</option>
+                                <option value="3">Asymptomatic</option>
+                            </select>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Typical = Nyeri khas jantung</span>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Tekanan Darah Istirahat</label>
+                            <input id="trestbps" name="trestbps" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" placeholder="Mis. 120" type="number" required/>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Sistolik (mmHg)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="step2" class="step-container step-hidden" data-step="2">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Kolesterol</label>
+                            <input id="chol" name="chol" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" placeholder="Mis. 200" type="number" required/>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">mg/dl</span>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Gula Darah Puasa > 120 mg/dl</label>
+                            <select id="fbs" name="fbs" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih Status</option>
+                                <option value="1">Ya</option>
+                                <option value="0">Tidak</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Hasil ECG Istirahat</label>
+                            <select id="restecg" name="restecg" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih Hasil</option>
+                                <option value="0">Normal</option>
+                                <option value="1">ST-T Wave Abnormality</option>
+                                <option value="2">Left Ventricular Hypertrophy</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Detak Jantung Maksimal</label>
+                            <input id="thalach" name="thalach" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" placeholder="Mis. 150" type="number" required/>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">bpm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="step3" class="step-container step-hidden" data-step="3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Angina saat Olahraga</label>
+                            <select id="exang" name="exang" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih Status</option>
+                                <option value="1">Ya</option>
+                                <option value="0">Tidak</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">ST Depression (Oldpeak)</label>
+                            <input id="oldpeak" name="oldpeak" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" placeholder="Mis. 1.5" step="0.1" type="number" required/>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Slope Segmen ST</label>
+                            <select id="slope" name="slope" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih Slope</option>
+                                <option value="0">Upsloping</option>
+                                <option value="1">Flat</option>
+                                <option value="2">Downsloping</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Jumlah Pembuluh Darah (0-3)</label>
+                            <select id="ca" name="ca" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih Jumlah</option>
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div id="step4" class="step-container step-hidden" data-step="4">
+                    <div class="flex flex-col gap-lg">
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Thalassemia (Thal)</label>
+                            <select id="thal" name="thal" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" required>
+                                <option value="">Pilih Tipe</option>
+                                <option value="1">Normal</option>
+                                <option value="2">Fixed Defect</option>
+                                <option value="3">Reversable Defect</option>
+                            </select>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Reversable defect berisiko tinggi.</span>
+                        </div>
+                        
+                        <div class="flex flex-col gap-xs">
+                            <label class="font-label-md text-label-md text-on-background">Tuning Algoritma KNN (K-Neighbors)</label>
+                            <input id="k_value" name="k_value" class="w-full bg-surface rounded-xl border border-outline-variant px-md py-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent font-body-md text-body-md text-on-background" placeholder="Default: 5" type="number" value="5" min="1" required/>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant">Banyaknya sampel terdekat yang dipertimbangkan.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center mt-lg pt-md border-t border-surface-variant">
+                <button type="button" class="px-lg py-3 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-variant transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled id="btn-prev">
+                    Kembali
+                </button>
+                <button type="button" class="px-lg py-3 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-2" id="btn-next">
+                    <span id="btnText">Selanjutnya</span>
+                    <span id="spinner" style="display: none;" class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Modal Hasil Analisis (Floating Overlay) -->
+    <div id="resultModalOverlay" class="fixed inset-0 z-[60] bg-on-background/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-end md:items-center justify-center">
+        <!-- Modal Content Container -->
+        <div id="resultModalContent" class="bg-surface w-full md:w-[90vw] md:max-w-[1024px] h-[90vh] md:h-[85vh] rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col transform translate-y-full md:scale-95 md:translate-y-0 transition-transform duration-300 ease-out">
+            
+            <!-- Modal Header (Sticky) -->
+            <div class="px-6 py-4 border-b border-surface-variant flex justify-between items-center bg-surface rounded-t-3xl md:rounded-t-3xl z-20">
+                <div>
+                    <h2 class="font-headline-md text-headline-md text-on-surface">Laporan Analisis Risiko</h2>
+                    <p class="font-label-sm text-label-sm text-on-surface-variant">Assessment ID: #CAI-<span id="reportId"></span></p>
+                </div>
+                <button type="button" id="btnCloseModalTop" class="text-on-surface-variant hover:text-error transition-colors p-2 rounded-full hover:bg-error-container">
+                    <span class="material-symbols-outlined text-[24px]">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-8" id="resultModalBody">
+                <!-- Banner: Alert -->
+                <div id="alertBanner" class="bento-card mb-8 flex flex-col md:flex-row items-center gap-6 p-6 md:p-8 relative overflow-hidden transition-all duration-500">
+                    <div class="absolute -right-10 -top-10 opacity-10">
+                        <span id="bgAlertIcon" class="material-symbols-outlined text-[200px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+                    </div>
+                    <div id="alertIconContainer" class="rounded-full p-4 flex-shrink-0 z-10 transition-colors">
+                        <span id="alertIcon" class="material-symbols-outlined text-[40px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+                    </div>
+                    <div class="text-center md:text-left z-10">
+                        <h2 id="alertTitle" class="font-display-lg text-[40px] md:text-display-lg mb-2">HIGH RISK</h2>
+                        <p id="alertDesc" class="font-body-lg text-body-lg max-w-2xl">Algoritma KNN mengindikasikan tingginya probabilitas risiko terhadap penyakit kardiovaskular berdasarkan pola data klinis.</p>
+                    </div>
+                </div>
+
+                <!-- Bento Grid Layout -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Left Column: Donut Chart -->
+                    <div class="bento-card md:col-span-1 flex flex-col items-center justify-center relative min-h-[300px]">
+                        <h3 class="font-headline-md text-[20px] text-on-surface absolute top-6 left-6 text-center w-full">Akurasi Prediksi Model</h3>
+                        <div class="w-full mt-10">
+                            <svg class="circular-chart" id="donutSvg" viewbox="0 0 36 36">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                                <path class="circle stroke-current" id="donutPath" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                                <text class="percentage" id="donutText" x="18" y="20.35">0%</text>
+                            </svg>
+                        </div>
+                        <p class="font-label-md text-label-md text-on-surface-variant text-center mt-4">K-Nearest Neighbors Algorithm</p>
+                    </div>
+
+                    <!-- Right Column: Key Biomarkers -->
+                    <div class="bento-card md:col-span-2 flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-headline-md text-[20px] text-on-surface">Data Biomarker Anda</h3>
+                            <span class="material-symbols-outlined text-on-surface-variant">vital_signs</span>
+                        </div>
+                        <div class="space-y-6 flex-grow flex flex-col justify-center">
+                            <div>
+                                <div class="flex justify-between items-end mb-2">
+                                    <span class="font-label-md text-label-md text-on-surface">Tekanan Darah Istirahat</span>
+                                    <span class="font-headline-md text-headline-md text-primary" id="valTrestbps">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">mmHg</span></span>
+                                </div>
+                                <div class="w-full bg-surface-variant rounded-full h-3">
+                                    <div class="bg-primary h-3 rounded-full" id="barTrestbps" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-end mb-2">
+                                    <span class="font-label-md text-label-md text-on-surface">Kadar Kolesterol</span>
+                                    <span class="font-headline-md text-headline-md text-tertiary" id="valChol">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">mg/dL</span></span>
+                                </div>
+                                <div class="w-full bg-surface-variant rounded-full h-3">
+                                    <div class="bg-tertiary h-3 rounded-full" id="barChol" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-end mb-2">
+                                    <span class="font-label-md text-label-md text-on-surface">Detak Jantung Maks.</span>
+                                    <span class="font-headline-md text-headline-md text-secondary" id="valThalach">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">bpm</span></span>
+                                </div>
+                                <div class="w-full bg-surface-variant rounded-full h-3">
+                                    <div class="bg-secondary h-3 rounded-full" id="barThalach" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Modal Footer (Sticky) -->
+            <div class="px-6 py-4 border-t border-surface-variant flex flex-col md:flex-row justify-between items-center gap-4 bg-surface rounded-b-3xl z-20">
+                <button type="button" id="btnTutupHapus" class="w-full md:w-auto px-6 py-3 rounded-full font-label-md text-label-md text-error hover:bg-error-container transition-colors border border-outline-variant">
+                    Buang & Tutup
+                </button>
+                <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto">
+                    <button type="button" id="btnLihatDetail" class="w-full md:w-auto px-6 py-3 rounded-full font-label-md text-label-md text-primary hover:bg-primary-container transition-colors border border-primary/20 flex justify-center items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">analytics</span> Lihat Detail Lengkap
+                    </button>
+                    <button type="button" id="btnSimpanRiwayat" class="w-full md:w-auto px-6 py-3 rounded-full bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary-container hover:text-on-secondary-container transition-colors shadow-sm flex justify-center items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">save</span> Simpan ke Riwayat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (Mobile Only) -->
+    <nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-sm pb-4 pt-2 bg-surface/80 shadow-[0_-4px_12px_0_rgba(0,0,0,0.05)] rounded-t-xl backdrop-blur-xl md:hidden">
+        <a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:bg-surface-container-high scale-98 active:scale-95 transition-all cursor-pointer" id="navHomeBottom" href="/">
+            <span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">home</span>
+            <span class="font-label-sm text-label-sm">Beranda</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-98 active:scale-95 transition-all p-2 rounded-lg cursor-pointer" id="navHistoryBottom" href="/history">
+            <span class="material-symbols-outlined mb-1">history</span>
+            <span class="font-label-sm text-label-sm">Riwayat</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-98 active:scale-95 transition-all p-2 rounded-lg cursor-pointer" href="/insights">
+            <span class="material-symbols-outlined mb-1">monitoring</span>
+            <span class="font-label-sm text-label-sm">Insights</span>
+        </a>
+    </nav>
+
+    <!-- Script Application -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Analysis Detail &amp; Results - Prediksi Risiko Jantung KNN</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet"/>
+    
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <!-- Tailwind Config injected from instructions -->
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error": "#ba1a1a",
+                      "surface-bright": "#fff8f7",
+                      "on-secondary-fixed-variant": "#005236",
+                      "on-surface": "#281718",
+                      "surface": "#fff8f7",
+                      "on-background": "#281718",
+                      "on-tertiary-fixed-variant": "#005142",
+                      "primary-fixed-dim": "#ffb3b6",
+                      "inverse-surface": "#3f2b2c",
+                      "error-container": "#ffdad6",
+                      "on-secondary-container": "#00714d",
+                      "surface-container-highest": "#fbdbdb",
+                      "on-primary": "#ffffff",
+                      "primary-fixed": "#ffdada",
+                      "surface-container-low": "#fff0f0",
+                      "background": "#fff8f7",
+                      "surface-dim": "#f2d3d3",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary-fixed-dim": "#74d8bd",
+                      "on-error": "#ffffff",
+                      "surface-tint": "#be0037",
+                      "inverse-on-surface": "#ffedec",
+                      "surface-container": "#ffe9e9",
+                      "outline-variant": "#e5bdbe",
+                      "on-secondary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "inverse-primary": "#ffb3b6",
+                      "on-secondary-fixed": "#002113",
+                      "surface-variant": "#fbdbdb",
+                      "secondary": "#006c49",
+                      "primary": "#b80035",
+                      "on-primary-fixed": "#40000c",
+                      "secondary-fixed-dim": "#4edea3",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-container": "#fffaf9",
+                      "on-surface-variant": "#5c3f40",
+                      "secondary-fixed": "#6ffbbe",
+                      "tertiary": "#006855",
+                      "tertiary-fixed": "#90f5d9",
+                      "primary-container": "#e11d48",
+                      "on-tertiary-fixed": "#002019",
+                      "tertiary-container": "#00836c",
+                      "surface-container-high": "#ffe1e1",
+                      "on-primary-fixed-variant": "#920028",
+                      "on-tertiary-container": "#eefff7",
+                      "secondary-container": "#6cf8bb",
+                      "outline": "#906f70"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px",
+                      "2xl": "1.5rem"
+              },
+              "spacing": {
+                      "sm": "12px",
+                      "container-max": "1024px",
+                      "xl": "32px",
+                      "base": "4px",
+                      "md": "16px",
+                      "xs": "8px",
+                      "lg": "24px",
+                      "gutter": "20px"
+              },
+              "fontFamily": {
+                      "body-lg": ["Inter"],
+                      "headline-md": ["Outfit"],
+                      "body-md": ["Inter"],
+                      "headline-lg-mobile": ["Outfit"],
+                      "label-md": ["Inter"],
+                      "display-lg": ["Outfit"],
+                      "label-sm": ["Inter"],
+                      "headline-lg": ["Outfit"]
+              },
+              "fontSize": {
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+    <style>
+        .bento-card {
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .bento-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        /* SVG Donut Animation */
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+        .circle-bg {
+            fill: none;
+            stroke: #f2d3d3;
+            stroke-width: 3;
+        }
+        .circle {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-out;
+        }
+        .percentage {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: 700;
+        }
+        
+        /* Accordion Styles */
+        details {
+            border-bottom: 1px solid #e5bdbe;
+        }
+        details[open] summary ~ * {
+            animation: sweep .5s ease-in-out;
+        }
+        @keyframes sweep {
+            0%    {opacity: 0; margin-top: -10px}
+            100%  {opacity: 1; margin-top: 0px}
+        }
+        summary {
+            cursor: pointer;
+            list-style: none; /* Hide default arrow */
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        .summary-chevron {
+            transition: transform 0.3s ease;
+        }
+        details[open] .summary-chevron {
+            transform: rotate(180deg);
+        }
+        details[open] {
+            background-color: #fff0f0; 
+            border-radius: 8px;
+            border-bottom: none;
+            padding-bottom: 16px;
+        }
+        
+        /* Pulse Animation for High Risk */
+        @keyframes subtle-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(184, 0, 53, 0.2); }
+            70% { box-shadow: 0 0 0 15px rgba(184, 0, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(184, 0, 53, 0); }
+        }
+        .alert-pulse {
+            animation: subtle-pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md antialiased pb-24 md:pb-0">
+    
+    <!-- TopNavBar (Web) -->
+    <header class="hidden md:flex max-w-[1024px] mx-auto px-lg justify-between items-center h-16 w-full sticky top-0 backdrop-blur-xl bg-surface/80 shadow-sm z-50">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary font-bold text-[32px]">monitor_heart</span>
+            <span class="font-headline-md text-[24px] md:text-[28px] font-bold text-primary">CekJantung.id</span>
+        </div>
+        <nav class="flex gap-6">
+            <a class="text-primary border-b-2 border-primary pb-1 font-body-md text-body-md transition-colors" href="/">Dashboard</a>
+            <a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors" href="/history">History</a>
+            <a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors" href="/insights">Insights</a>
+        </nav>
+        <div class="flex items-center gap-4">
+            <button class="text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+            </button>
+            <div class="w-8 h-8 rounded-full overflow-hidden border-2 border-surface-variant">
+                <img alt="User profile photo" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHSmlWNQNHxbMOAchcB_SVMqfNmtpEq_8oE_f3oLTR_1hdYye1dRgPIdUQjbEGXjhmneRaQoofob5m89VJrzPEfH95xhw5w8vkLVdon5s2nUZjn7zejNT0Wlr96QYpxoc7JIvTTvRByzmBMz-Fvubz1DMycVI7DFEwVyxT8wAPJLPEfYynkPsdjvH9tWqYWNDC0PdhnHGeIoei8djB3meagJtvKtxOqzZg1kD46L2wwZVN8_vb1vTOTKBRKOe9ET9MBG-gokb13vc"/>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Canvas -->
+    <main class="max-w-[1024px] mx-auto px-gutter md:px-lg pt-6 pb-12" id="mainContent" style="display: none;">
+        
+        <!-- Page Header -->
+        <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface mb-2">Laporan Analisis Risiko</h1>
+                <p class="font-body-md text-body-md text-on-surface-variant">Assessment ID: #CAI-<span id="reportId"></span> • Dihasilkan secara Real-time</p>
+            </div>
+            <a href="/" class="bg-surface-variant text-on-surface hover:bg-surface-dim transition-colors rounded-full px-6 py-2 font-label-md text-label-md flex items-center gap-2 w-fit">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Kembali ke Form
+            </a>
+        </div>
+
+        <!-- Banner: Alert -->
+        <div id="alertBanner" class="bento-card mb-8 flex flex-col md:flex-row items-center gap-6 p-6 md:p-8 relative overflow-hidden transition-all duration-500">
+            <!-- Decorative background element -->
+            <div class="absolute -right-10 -top-10 opacity-10">
+                <span id="bgAlertIcon" class="material-symbols-outlined text-[200px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+            </div>
+            <div id="alertIconContainer" class="rounded-full p-4 flex-shrink-0 z-10 transition-colors">
+                <span id="alertIcon" class="material-symbols-outlined text-[40px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+            </div>
+            <div class="text-center md:text-left z-10">
+                <h2 id="alertTitle" class="font-display-lg text-[40px] md:text-display-lg mb-2">HIGH RISK</h2>
+                <p id="alertDesc" class="font-body-lg text-body-lg max-w-2xl">Algoritma KNN mengindikasikan tingginya probabilitas risiko terhadap penyakit kardiovaskular berdasarkan pola data klinis.</p>
+            </div>
+        </div>
+
+        <!-- Bento Grid Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Left Column: Donut Chart -->
+            <div class="bento-card md:col-span-1 flex flex-col items-center justify-center relative min-h-[300px]">
+                <h3 class="font-headline-md text-[20px] text-on-surface absolute top-6 left-6 text-center w-full">Akurasi Prediksi Model</h3>
+                <div class="w-full mt-10">
+                    <svg class="circular-chart" id="donutSvg" viewbox="0 0 36 36">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                        <path class="circle stroke-current" id="donutPath" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"></path>
+                        <text class="percentage" id="donutText" x="18" y="20.35">0%</text>
+                    </svg>
+                </div>
+                <p class="font-label-md text-label-md text-on-surface-variant text-center mt-4">K-Nearest Neighbors Algorithm</p>
+            </div>
+
+            <!-- Right Column: Key Biomarkers -->
+            <div class="bento-card md:col-span-2 flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-headline-md text-[20px] text-on-surface">Data Biomarker Anda</h3>
+                    <span class="material-symbols-outlined text-on-surface-variant">vital_signs</span>
+                </div>
+                <div class="space-y-6 flex-grow flex flex-col justify-center">
+                    <!-- Progress Bar 1 -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="font-label-md text-label-md text-on-surface">Tekanan Darah Istirahat</span>
+                            <span class="font-headline-md text-headline-md text-primary" id="valTrestbps">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">mmHg</span></span>
+                        </div>
+                        <div class="w-full bg-surface-variant rounded-full h-3">
+                            <div class="bg-primary h-3 rounded-full" id="barTrestbps" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <!-- Progress Bar 2 -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="font-label-md text-label-md text-on-surface">Kadar Kolesterol</span>
+                            <span class="font-headline-md text-headline-md text-tertiary" id="valChol">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">mg/dL</span></span>
+                        </div>
+                        <div class="w-full bg-surface-variant rounded-full h-3">
+                            <div class="bg-tertiary h-3 rounded-full" id="barChol" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <!-- Progress Bar 3 -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="font-label-md text-label-md text-on-surface">Detak Jantung Maks.</span>
+                            <span class="font-headline-md text-headline-md text-secondary" id="valThalach">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">bpm</span></span>
+                        </div>
+                        <div class="w-full bg-surface-variant rounded-full h-3">
+                            <div class="bg-secondary h-3 rounded-full" id="barThalach" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Width: Data Table Nearest Neighbors -->
+            <div class="bento-card md:col-span-3">
+                <h3 class="font-headline-md text-[20px] text-on-surface mb-6">Distribusi Kasus Terdekat (Voting Algoritma)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[600px]">
+                        <thead>
+                            <tr class="border-b border-outline-variant text-on-surface-variant font-label-md text-label-md">
+                                <th class="py-4 px-2 font-medium">Neighbor Index</th>
+                                <th class="py-4 px-2 font-medium">Jarak Euclidean (Similarity)</th>
+                                <th class="py-4 px-2 font-medium">Voting / Historical Outcome</th>
+                            </tr>
+                        </thead>
+                        <tbody class="font-body-md text-body-md text-on-surface" id="neighborsTableBody">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Full Width: Accordions Normalization -->
+            <div class="bento-card md:col-span-3">
+                <h3 class="font-headline-md text-[20px] text-on-surface mb-6">Metodologi & Detail Teknis</h3>
+                <div class="space-y-4">
+                    
+                    <details class="group p-4 transition-all duration-300">
+                        <summary class="flex justify-between items-center font-headline-md text-[18px] text-on-surface outline-none">
+                            Kenapa Data Harus Dinormalisasi? (Z-Score)
+                            <span class="material-symbols-outlined summary-chevron text-on-surface-variant">expand_more</span>
+                        </summary>
+                        <div class="mt-4 font-body-md text-body-md text-on-surface-variant overflow-x-auto">
+                            <div class="bg-surface-container rounded-xl p-4 mb-4 text-[14px] leading-relaxed">
+                                <p class="mb-2"><strong>Analogi Sederhana:</strong> Bayangkan Anda membandingkan Tinggi Badan (dalam cm) dan Berat Badan (dalam kg). Angka tinggi badan (misal: 170 cm) tentu jauh lebih besar dari berat badan (misal: 60 kg). Jika mesin langsung menghitungnya, ia akan keliru dan menganggap tinggi badan jauh lebih "penting" hanya karena angkanya lebih besar.</p>
+                                <p>Inilah yang terjadi pada data medis Anda. <strong>Kolesterol</strong> memiliki angka ratusan (misal: 250), sedangkan <strong>Depresi ST (Oldpeak)</strong> hanya angka desimal kecil (misal: 1.5). Agar sistem KNN bisa menghitung dengan <strong>adil</strong>, semua satuan ukur tersebut kami ubah menjadi format desimal netral (*Z-Score*). Tabel di bawah menunjukkan bagaimana nilai asli Anda (*Raw Value*) diubah menjadi nilai adil (*Scaled Value*):</p>
+                            </div>
+                            <table class="w-full text-left min-w-[400px]">
+                                <thead>
+                                    <tr class="text-xs uppercase text-on-surface-variant border-b border-surface-variant">
+                                        <th class="py-2">Fitur Medis</th>
+                                        <th class="py-2">Raw Value (Input Anda)</th>
+                                        <th class="py-2">Scaled Value (Z-Score)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="featuresTableBody">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                    
+                    <details class="group p-4 transition-all duration-300">
+                        <summary class="flex justify-between items-center font-headline-md text-[18px] text-on-surface outline-none">
+                            Bagaimana AI Memprediksi Ini? (Algoritma KNN)
+                            <span class="material-symbols-outlined summary-chevron text-on-surface-variant">expand_more</span>
+                        </summary>
+                        <div class="mt-4 font-body-md text-[14px] text-on-surface-variant leading-relaxed">
+                            <p class="mb-3">Sistem kami menggunakan algoritma Kecerdasan Buatan bernama <strong>K-Nearest Neighbors (KNN)</strong>. Untuk memahaminya, bayangkan Anda sedang mencari tahu apakah Anda berisiko sakit atau tidak. AI kami akan membandingkan profil kesehatan Anda dengan ribuan data pasien dari masa lalu untuk mencari "kembaran" medis Anda.</p>
+                            
+                            <div class="bg-surface-variant p-4 rounded-xl font-mono text-[12px] text-on-surface my-4 text-center overflow-x-auto relative">
+                                <span class="absolute top-2 left-2 text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">Rumus Jarak Euclidean</span>
+                                <br/>
+                                d(x, y) = √[ (x₁ - y₁)² + (x₂ - y₂)² + ... + (xₙ - yₙ)² ]
+                            </div>
+
+                            <p class="mb-2 font-medium text-on-surface">Berikut adalah 4 langkah mudah bagaimana komputer menentukannya:</p>
+                            <div class="space-y-4 mt-3">
+                                <div class="flex gap-3">
+                                    <div class="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm">1</div>
+                                    <div>
+                                        <strong>Menyamakan Skala (Normalisasi):</strong> <br>Usia dihitung puluhan (contoh: 45 tahun), sedangkan kolesterol ratusan (contoh: 250 mg/dL). Agar adil, komputer menyamakan semua satuan ukur ini ke dalam skala netral yang disebut <em>Z-Score</em>.
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm">2</div>
+                                    <div>
+                                        <strong>Menghitung Kemiripan (Jarak Euclidean):</strong> <br>Komputer menggunakan rumus matematika (seperti rumus Pythagoras) di atas untuk menghitung seberapa mirip profil medis Anda dengan profil setiap pasien di dalam database kami. Semakin kecil angkanya, semakin mirip Anda dengan orang tersebut.
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm">3</div>
+                                    <div>
+                                        <strong>Mencari Tetangga Terdekat (K-Neighbors):</strong> <br>Dari ribuan pasien, komputer hanya akan mengambil sejumlah <strong>K</strong> orang (biasanya 5 orang) yang riwayat medisnya <em>paling mirip</em> atau identik dengan Anda (disebut sebagai "tetangga").
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="bg-primary/10 text-primary rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm">4</div>
+                                    <div>
+                                        <strong>Sistem Voting (Hasil Akhir):</strong> <br>Komputer melihat rekam medis masa lalu dari 5 "tetangga" mirip Anda tersebut. Jika 4 dari 5 orang tersebut ternyata <strong>Berisiko Tinggi</strong> penyakit jantung, maka komputer akan memprediksi Anda juga berisiko berdasarkan sistem <em>voting</em> mayoritas terbanyak.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile) -->
+    <nav class="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center px-sm pb-4 pt-2 bg-surface/80 shadow-lg rounded-t-xl backdrop-blur-xl">
+        <a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-98 active:scale-95 transition-all p-2 rounded-lg" href="/">
+            <span class="material-symbols-outlined mb-1">home</span>
+            <span class="font-label-sm text-label-sm">Beranda</span>
+        </a>
+        <a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 scale-98 active:scale-95 transition-all" href="#">
+            <span class="material-symbols-outlined mb-1">monitor_heart</span>
+            <span class="font-label-sm text-label-sm">Assess</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-container-high scale-98 active:scale-95 transition-all p-2 rounded-lg" href="#">
+            <span class="material-symbols-outlined mb-1">history</span>
+            <span class="font-label-sm text-label-sm">Riwayat</span>
+        </a>
+    </nav>
+
+    <div id="noDataMessage" style="display: none;" class="text-center mt-32 px-4">
+        <h2 class="text-2xl font-bold text-gray-700 mb-4">Belum Ada Data Prediksi</h2>
+        <p class="text-gray-500 mb-6">Silakan kembali ke halaman utama dan isi formulir terlebih dahulu.</p>
+        <a href="/" class="bg-primary text-white px-6 py-3 rounded-full hover:bg-primary-container transition-colors">Kembali ke Form</a>
+    </div>
+
+    <!-- Javascript for Dynamic Rendering -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const resultData = sessionStorage.getItem('predictionResult');
+            
+            if (!resultData) {
+                document.getElementById('noDataMessage').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('mainContent').style.display = 'block';
+            const data = JSON.parse(resultData);
+            
+            // Randomize ID for display
+            document.getElementById('reportId').textContent = Math.floor(Math.random() * 9000) + 1000;
+
+            // 1. Banner Alert
+            const alertBanner = document.getElementById('alertBanner');
+            const bgAlertIcon = document.getElementById('bgAlertIcon');
+            const alertIconContainer = document.getElementById('alertIconContainer');
+            const alertIcon = document.getElementById('alertIcon');
+            const alertTitle = document.getElementById('alertTitle');
+            const alertDesc = document.getElementById('alertDesc');
+            const donutSvg = document.getElementById('donutSvg');
+            const donutText = document.getElementById('donutText');
+
+            if (data.prediction.class === 1) { // BERISIKO TINGGI
+                alertBanner.className = "bento-card mb-8 bg-error-container border border-error/20 flex flex-col md:flex-row items-center gap-6 p-6 md:p-8 alert-pulse relative overflow-hidden";
+                bgAlertIcon.className = "material-symbols-outlined text-[200px] text-error";
+                bgAlertIcon.textContent = "warning";
+                
+                alertIconContainer.className = "bg-error text-on-error rounded-full p-4 flex-shrink-0 z-10";
+                alertIcon.textContent = "warning";
+                
+                alertTitle.className = "font-display-lg text-[40px] md:text-display-lg text-error mb-2";
+                alertTitle.textContent = "BERISIKO TINGGI";
+                
+                alertDesc.className = "font-body-lg text-body-lg text-on-error-container max-w-2xl";
+                alertDesc.textContent = "Algoritma KNN mengindikasikan tingginya probabilitas risiko terhadap penyakit kardiovaskular berdasarkan kemiripan data Anda dengan kasus klinis historis.";
+                
+                donutSvg.classList.add('text-error');
+                donutText.style.fill = '#b80035';
+            } else { // AMAN
+                alertBanner.className = "bento-card mb-8 bg-tertiary-container border border-tertiary/20 flex flex-col md:flex-row items-center gap-6 p-6 md:p-8 relative overflow-hidden";
+                bgAlertIcon.className = "material-symbols-outlined text-[200px] text-tertiary";
+                bgAlertIcon.textContent = "verified";
+                
+                alertIconContainer.className = "bg-tertiary text-on-tertiary rounded-full p-4 flex-shrink-0 z-10";
+                alertIcon.textContent = "verified";
+                
+                alertTitle.className = "font-display-lg text-[40px] md:text-display-lg text-tertiary mb-2";
+                alertTitle.textContent = "RISIKO RENDAH";
+                
+                alertDesc.className = "font-body-lg text-body-lg text-on-tertiary-container max-w-2xl";
+                alertDesc.textContent = "Algoritma KNN mengindikasikan probabilitas yang rendah terhadap penyakit kardiovaskular. Tetap jaga pola makan dan gaya hidup sehat Anda.";
+                
+                donutSvg.classList.add('text-tertiary');
+                donutText.style.fill = '#006855';
+            }
+
+            // 2. Donut Chart (Accuracy)
+            const accuracy = Math.round(data.prediction.accuracy);
+            donutText.textContent = accuracy + "%";
+            // Animate stroke dasharray
+            setTimeout(() => {
+                document.getElementById('donutPath').setAttribute('stroke-dasharray', `${accuracy}, 100`);
+            }, 100);
+
+            // 3. Biomarkers Progress Bars
+            // Trestbps (Normal ~120, max scale ~200)
+            const trestbps = data.user_input.trestbps;
+            document.getElementById('valTrestbps').innerHTML = `${trestbps} <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">mmHg</span>`;
+            document.getElementById('barTrestbps').style.width = Math.min((trestbps / 200) * 100, 100) + '%';
+            
+            // Chol (Normal <200, max scale ~400)
+            const chol = data.user_input.chol;
+            document.getElementById('valChol').innerHTML = `${chol} <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">mg/dL</span>`;
+            document.getElementById('barChol').style.width = Math.min((chol / 400) * 100, 100) + '%';
+
+            // Thalach (Max heart rate, scale ~200)
+            const thalach = data.user_input.thalach;
+            document.getElementById('valThalach').innerHTML = `${thalach} <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">bpm</span>`;
+            document.getElementById('barThalach').style.width = Math.min((thalach / 200) * 100, 100) + '%';
+
+
+            // 4. Neighbors Table
+            const neighborsBody = document.getElementById('neighborsTableBody');
+            data.knn_details.neighbors.forEach((n, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-surface-variant hover:bg-surface-container transition-colors";
+                
+                // Badge Logic
+                let badge = '';
+                if (n.class === 1) {
+                    badge = `<span class="inline-flex items-center gap-1 text-error bg-error-container px-2 py-1 rounded-md text-xs font-semibold"><span class="material-symbols-outlined text-[14px]">warning</span> Berisiko</span>`;
+                } else {
+                    badge = `<span class="inline-flex items-center gap-1 text-tertiary bg-tertiary-container text-on-tertiary-container px-2 py-1 rounded-md text-xs font-semibold"><span class="material-symbols-outlined text-[14px]">check_circle</span> Aman</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-4 px-2 font-mono text-sm">#Pasien-${n.neighbor_index}</td>
+                    <td class="py-4 px-2">${n.distance.toFixed(4)}</td>
+                    <td class="py-4 px-2">${badge}</td>
+                `;
+                neighborsBody.appendChild(tr);
+            });
+
+            // 5. Normalization Table
+            const featuresBody = document.getElementById('featuresTableBody');
+            for (const [key, val] of Object.entries(data.user_input)) {
+                const scaledVal = data.scaled_input[key];
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-surface-variant/50";
+                
+                // Highlight outliers
+                let scaledColor = "text-on-surface";
+                if (Math.abs(scaledVal) > 2) scaledColor = "text-error font-medium";
+
+                tr.innerHTML = `
+                    <td class="py-2">${key.toUpperCase()}</td>
+                    <td class="py-2">${val}</td>
+                    <td class="py-2 ${scaledColor}">${scaledVal.toFixed(4)}</td>
+                `;
+                featuresBody.appendChild(tr);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+Buatkan sebuah desain antarmuka (UI) interaktif berbasis web untuk aplikasi "AI Heart Risk Predictor" (Prediksi Risiko Penyakit Jantung). Gunakan HTML dan Tailwind CSS. Desain ini harus SANGAT RESPONSIF, terlihat cantik bagaikan aplikasi native di perangkat mobile (Handphone), sekaligus mewah dan lega saat dibuka di layar besar (Desktop/Tablet).
+
+PENGARAHAN GAYA VISUAL (ART DIRECTION):
+1. Gaya Desain: "Clean, Modern, Apple Health-inspired". Gunakan estetika glassmorphism halus, bayangan lembut (soft drop shadows), sudut-sudut membulat (rounded-2xl atau rounded-3xl).
+2. Palet Warna: 
+   - Latar belakang (Background): Off-white yang sangat lembut (#F9FAFB atau #FFF8F7).
+   - Warna Utama (Primary): Merah cerah namun profesional (misal: Rose-500 atau Crimson) untuk elemen medis/darah/jantung.
+   - Warna Netral: Slate-800 untuk teks utama, Slate-500 untuk teks bantuan (helper).
+3. Tipografi: Gunakan font modern sans-serif seperti 'Inter', 'SF Pro Display', atau 'Outfit'. Teks harus besar dan sangat mudah dibaca (High Legibility).
+
+SPESIFIKASI LAYOUT RESPONSIF (CRITICAL):
+1. MOBILE (Layar Kecil):
+   - Gunakan layout tumpuk vertikal (Vertical Stack / flex-col).
+   - Padding harus pas di jari (minimal p-4 atau p-5).
+   - Input field dan tombol harus berukuran besar (min-h-[48px]) agar mudah ditekan (touch-friendly).
+   - Gunakan "Bottom Navigation Bar" (Menu Navigasi Bawah) khas aplikasi handphone.
+2. DESKTOP (Layar Besar):
+   - Jangan biarkan elemen membentang penuh (full width) secara canggung. Gunakan max-w-4xl atau max-w-5xl, lalu ratakan ke tengah (mx-auto).
+   - Ubah Bottom Navigation menjadi "Top Navigation Bar" (Header/Navbar) yang elegan di bagian atas, atau "Sidebar" di sebelah kiri.
+   - Gunakan layout "Bento Grid" (CSS Grid) untuk menampilkan data statistik atau langkah-langkah formulir agar mengisi ruang kosong secara estetik.
+
+HALAMAN YANG DIBUTUHKAN:
+1. Halaman Dashboard & Form Multi-Step (Wizard):
+   - Header aplikasi dengan profil pengguna.
+   - Sebuah "Progress Bar" di bagian atas untuk menunjukkan tahap pengisian form (misal: Langkah 1 dari 4).
+   - Kotak form bergaya kartu (Card). Setiap input memiliki label yang jelas, placeholder, dan teks penjelasan (helper text) berukuran kecil di bawahnya.
+   - Tombol "Next" dan "Previous" yang menonjol dan responsif di-hover.
+
+2. Halaman Detail Analisis & Hasil (Result Page):
+   - Banner besar atau Alert Box yang menampilkan hasil "BERISIKO TINGGI" (warna merah bata) atau "AMAN" (warna hijau zamrud) dengan ikon besar.
+   - Grafik Donat (Donut Chart) berbasis SVG murni (tanpa library JS eksternal) yang letaknya terpusat sempurna.
+   - Sistem Akordeon (Collapsible / <details>) bergaya elegan untuk menyembunyikan rumus teknis (Metodologi AI).
+   - Tabel bergaris bersih (clean table) untuk menampilkan "Tetangga Terdekat" dan "Normalisasi Fitur", yang pada tampilan mobile bisa digeser secara horizontal (overflow-x-auto).
+
+ATURAN KODE:
+- Gunakan Tailwind CDN.
+- Jangan gunakan framework JS eksternal seperti React/Vue, gunakan Vanilla JavaScript murni di dalam tag <script> untuk interaksi (animasi form, buka-tutup akordeon).
+- Sertakan micro-interactions (hover effects, active state, animasi fade-in sederhana saat pindah langkah).
+- Semua ikon menggunakan Google Material Symbols Outlined.
