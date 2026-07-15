@@ -20,7 +20,7 @@ def init_model():
     if df_raw is not None:
         X, y = model.preprocess_data(df_raw)
         feature_columns = X.columns.tolist()
-        knn_model, scaler, X_train_scaled, y_train, metrics_global = model.train_knn(X, y, k=5)
+        knn_model, scaler, X_train_scaled, y_train, metrics_global = model.train_knn(X, y, k=10)
         print(f"Model initialized successfully. {load_msg}")
     else:
         print(f"Failed to initialize model: {load_msg}")
@@ -55,7 +55,7 @@ def predict():
         
     try:
         data = request.json
-        k_value = data.get('k_value', 5)
+        k_value = 10
         
         # Build user input dict safely
         user_input_dict = {
@@ -94,17 +94,24 @@ def predict():
         aman_votes = sum(1 for n in neighbors_detail if n['class'] == 0)
         resiko_votes = sum(1 for n in neighbors_detail if n['class'] == 1)
         
+        # Hitung probabilitas/persentase prediksi berdasarkan K yang dipilih (tidak fix)
+        k_value_int = int(k_value)
+        if predicted_class == 1:
+            confidence = (resiko_votes / k_value_int) * 100
+        else:
+            confidence = (aman_votes / k_value_int) * 100
+            
         return jsonify({
             "status": "success",
             "prediction": {
                 "class": predicted_class,
                 "label": "Beresiko" if predicted_class == 1 else "Aman",
-                "accuracy": round(metrics_global['accuracy'] * 100, 2)
+                "accuracy": round(confidence, 2)
             },
             "user_input": user_input_dict,
             "scaled_input": scaled_features,
             "knn_details": {
-                "k_value": k_value,
+                "k_value": k_value_int,
                 "neighbors": neighbors_detail,
                 "votes": {
                     "aman": aman_votes,
